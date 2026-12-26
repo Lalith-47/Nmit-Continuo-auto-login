@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opening NMIT Parent Portal…</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 20px 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p>Opening NMIT Parent Portal…</p>
+    <form id="portalForm" method="POST" action="https://nmitparents.contineo.in/">
+      <input type="hidden" name="parentkey" id="parentkey" value="" />
+    </form>
+  </div>
+  <script src="portal.js"></script>
+</body>
+</html>
