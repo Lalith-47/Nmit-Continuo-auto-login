@@ -439,6 +439,19 @@
   if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage) {
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (msg && msg.type === "NMIT_FILL_AND_LOGIN") {
+        if (msg.profile && msg.profile.usn) {
+          const override = {
+            ...DEFAULTS,
+            ...loadConfigSync(),
+            usn: msg.profile.usn,
+            day: String(msg.profile.day),
+            month: String(msg.profile.month),
+            year: String(msg.profile.year)
+          };
+          saveConfigCache(override);
+          sendResponse(fillAndLogin(override, true));
+          return true;
+        }
         loadConfig((cfg) => {
           const result = fillAndLogin(cfg, true);
           sendResponse(result);
@@ -448,6 +461,99 @@
       return false;
     });
   }
+
+  // Keep localStorage cache synced when user switches profiles in popup
+  if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.onChanged) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== "sync") return;
+      const next = { ...loadConfigSync() };
+      for (const key of ["enabled", "autoSubmit", "usn", "day", "month", "year"]) {
+        if (changes[key] && changes[key].newValue !== undefined) {
+          next[key] = changes[key].newValue;
+        }
+      }
+      saveConfigCache(next);
+    });
+  }
+
+  // Block only the two specific update modals (#modal-example and #modal-example6)
+  const BLOCKED_MODAL_IDS = new Set(["modal-example", "modal-example6"]);
+
+  function installUpdateModalBlocker() {
+    if (document.getElementById("nmit-blocked-modals-style")) return;
+
+    const injectStyle = () => {
+      if (document.getElementById("nmit-blocked-modals-style")) return;
+      const root = document.head || document.documentElement;
+      if (!root) return;
+      const style = document.createElement("style");
+      style.id = "nmit-blocked-modals-style";
+      style.textContent = "#modal-example, #modal-example6 { display: none !important; visibility: hidden !important; pointer-events: none !important; }";
+      root.appendChild(style);
+    };
+
+    const cleanupBlockedModal = (el) => {
+      if (!el || !BLOCKED_MODAL_IDS.has(el.id)) return;
+      if (el.classList.contains("uk-open")) {
+        el.classList.remove("uk-open");
+      }
+      if (el.style.display !== "none") {
+        el.style.display = "none";
+      }
+      el.setAttribute("aria-hidden", "true");
+      // Release scroll lock only if no other UIkit modal is open
+      if (
+        document.documentElement.classList.contains("uk-modal-page") &&
+        !document.querySelector(".uk-modal.uk-open")
+      ) {
+        document.documentElement.classList.remove("uk-modal-page");
+      }
+    };
+
+    const sweep = () => {
+      for (const id of BLOCKED_MODAL_IDS) {
+        cleanupBlockedModal(document.getElementById(id));
+      }
+    };
+
+    injectStyle();
+    sweep();
+
+    // Prevent UIkit from opening either targeted modal
+    for (const evtName of ["beforeshow", "show", "shown"]) {
+      document.addEventListener(
+        evtName,
+        (e) => {
+          const target = e.target;
+          if (target && target.id && BLOCKED_MODAL_IDS.has(target.id)) {
+            if (evtName === "beforeshow") {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+            cleanupBlockedModal(target);
+          }
+        },
+        true
+      );
+    }
+
+    const modalObserver = new MutationObserver(() => {
+      injectStyle();
+      sweep();
+    });
+    modalObserver.observe(document.documentElement || document, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class", "style"]
+    });
+    document.addEventListener("DOMContentLoaded", () => {
+      injectStyle();
+      sweep();
+    }, { once: true });
+  }
+
+  installUpdateModalBlocker();
 
   // Expose helper for automated testing
   window.__nmitAutoLogin = { fillAndLogin, findLoginForm, findUsnInput, findDobSelects, findSubmitButton };

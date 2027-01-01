@@ -7,145 +7,413 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      width: 300px;
+      width: 324px;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #f8fafc;
+      background: #f4f6fb;
       color: #0f172a;
-      padding: 14px;
+      -webkit-font-smoothing: antialiased;
     }
+
     .header {
-      background: #2b2a8f;
+      background: linear-gradient(135deg, #25247a 0%, #3b3aa8 100%);
       color: #fff;
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin-bottom: 12px;
-    }
-    .header h1 {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-    .header p {
-      font-size: 11px;
-      opacity: 0.85;
-    }
-    .row {
+      padding: 14px 16px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
-      font-size: 13px;
     }
-    label.field-label {
-      display: block;
+    .header-left h1 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .header-left p {
       font-size: 11px;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+    .header-badge {
+      font-size: 10px;
       font-weight: 600;
-      color: #334155;
-      margin-bottom: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      letter-spacing: 0.02em;
+    }
+    .header-badge.off {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .container {
+      padding: 12px 14px 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.05em;
+      color: #64748b;
+    }
+    .add-link {
+      background: none;
+      border: none;
+      color: #2b2a8f;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .add-link:hover {
+      background: #e0e7ff;
+    }
+
+    .profile-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 1px;
+      margin-bottom: 10px;
+    }
+    .profile-card {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    }
+    .profile-card:hover {
+      border-color: #a5b4fc;
+      box-shadow: 0 2px 8px rgba(37, 36, 122, 0.08);
+    }
+    .profile-card:active {
+      transform: scale(0.99);
+    }
+    .profile-card.active {
+      border-color: #2b2a8f;
+      background: #f8f9ff;
+      box-shadow: 0 2px 10px rgba(43, 42, 143, 0.12);
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .profile-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .profile-name {
+      font-size: 13px;
+      font-weight: 650;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .active-pill {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #2b2a8f;
+      background: #e0e7ff;
+      padding: 1px 5px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .profile-meta {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .icon-btn:hover {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .icon-btn.danger:hover {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .empty-state {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      padding: 14px 8px;
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+    }
+
+    .form-card {
+      background: #fff;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .form-card.open {
+      display: block;
+    }
+    .form-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+    .field {
+      margin-bottom: 8px;
+    }
+    .field label {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 3px;
     }
     input[type="text"], select {
       width: 100%;
-      padding: 7px 9px;
+      padding: 6px 8px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      font-size: 13px;
-      background: #fff;
+      font-size: 12.5px;
       color: #0f172a;
+      background: #fff;
     }
     input[type="text"]:focus, select:focus {
       outline: none;
       border-color: #2b2a8f;
-      box-shadow: 0 0 0 2px rgba(43, 42, 143, 0.15);
+      box-shadow: 0 0 0 2px rgba(43, 42, 143, 0.14);
     }
-    .field { margin-bottom: 10px; }
     .dob-grid {
       display: grid;
-      grid-template-columns: 1fr 1.4fr 1.1fr;
-      gap: 6px;
+      grid-template-columns: 0.9fr 1.4fr 1.1fr;
+      gap: 5px;
     }
+    .form-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
     .btn {
-      width: 100%;
-      padding: 9px 12px;
       border: none;
-      border-radius: 6px;
-      font-size: 13px;
+      border-radius: 7px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s ease;
+      padding: 8px 10px;
+      transition: opacity 0.15s ease, background 0.15s ease;
     }
     .btn:hover { opacity: 0.92; }
     .btn-primary {
       background: #2b2a8f;
       color: #fff;
-      margin-bottom: 6px;
+      flex: 1;
     }
-    .btn-secondary {
+    .btn-ghost {
       background: #e2e8f0;
-      color: #1e293b;
-      margin-bottom: 6px;
+      color: #334155;
     }
-    .btn-link {
+    .btn-portal {
+      width: 100%;
       background: #0f766e;
       color: #fff;
+      margin-top: 2px;
     }
+
+    .settings-bar {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #1e293b;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .toggle {
+      position: relative;
+      width: 34px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: background 0.18s ease;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.18s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+    .toggle input:checked + .slider {
+      background: #2b2a8f;
+    }
+    .toggle input:checked + .slider::before {
+      transform: translateX(15px);
+    }
+
     .status {
       margin-top: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       text-align: center;
-      min-height: 16px;
-      color: #15803d;
-      font-weight: 500;
+      min-height: 15px;
+      color: #0f766e;
+      font-weight: 550;
     }
     .status.error { color: #b91c1c; }
-    .switch {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      font-weight: 500;
+    .hint {
+      font-size: 10.5px;
+      color: #94a3b8;
+      text-align: center;
+      margin-top: 6px;
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>NMIT Parent Portal Auto-Login</h1>
-    <p>nmitparents.contineo.in</p>
-  </div>
-
-  <div class="row">
-    <label class="switch">
-      <input type="checkbox" id="enabled" />
-      <span>Enable Auto-Login</span>
-    </label>
-  </div>
-  <div class="row">
-    <label class="switch">
-      <input type="checkbox" id="autoSubmit" />
-      <span>Auto-click LOGIN button</span>
-    </label>
-  </div>
-
-  <div class="field">
-    <label class="field-label" for="usn">USN</label>
-    <input type="text" id="usn" placeholder="Enter your USN" autocomplete="off" />
-  </div>
-
-  <div class="field">
-    <label class="field-label">Date of Birth</label>
-    <div class="dob-grid">
-      <select id="day" aria-label="Day"></select>
-      <select id="month" aria-label="Month"></select>
-      <select id="year" aria-label="Year"></select>
+    <div class="header-left">
+      <h1>NMIT Auto-Login</h1>
+      <p>Tap a profile to log in</p>
     </div>
+    <span class="header-badge" id="headerBadge">ON</span>
   </div>
 
-  <button type="button" class="btn btn-primary" id="saveBtn">Save Settings</button>
-  <button type="button" class="btn btn-secondary" id="fillNowBtn">Fill &amp; Login Now</button>
-  <button type="button" class="btn btn-link" id="openPortalBtn">Open Parent Portal</button>
+  <div class="container">
+    <div class="section-head">
+      <span class="section-title">Profiles</span>
+      <button type="button" class="add-link" id="toggleAddBtn">+ Add Profile</button>
+    </div>
 
-  <div class="status" id="status"></div>
+    <div class="form-card" id="profileFormCard">
+      <div class="form-title" id="formTitle">Add Profile</div>
+      <div class="field">
+        <label for="pName">Name</label>
+        <input type="text" id="pName" placeholder="e.g. Lalith or Friend's Name" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="pUsn">USN</label>
+        <input type="text" id="pUsn" placeholder="e.g. 1NT24CS143" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>Date of Birth</label>
+        <div class="dob-grid">
+          <select id="pDay" aria-label="Day"></select>
+          <select id="pMonth" aria-label="Month"></select>
+          <select id="pYear" aria-label="Year"></select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" id="saveProfileBtn">Save Profile</button>
+        <button type="button" class="btn btn-ghost" id="cancelFormBtn">Cancel</button>
+      </div>
+    </div>
+
+    <div class="profile-list" id="profileList"></div>
+
+    <div class="settings-bar">
+      <label class="toggle-row">
+        <span>Auto-login on portal visit</span>
+        <span class="toggle">
+          <input type="checkbox" id="enabled" />
+          <span class="slider"></span>
+        </span>
+      </label>
+      <label class="toggle-row">
+        <span>Auto-click LOGIN button</span>
+        <span class="toggle">
+          <input type="checkbox" id="autoSubmit" />
+          <span class="slider"></span>
+        </span>
+      </label>
+    </div>
+
+    <button type="button" class="btn btn-portal" id="openPortalBtn">Open Parent Portal</button>
+
+    <div class="status" id="status"></div>
+    <div class="hint">nmitparents.contineo.in</div>
+  </div>
+
   <script src="popup.js"></script>
 </body>
 </html>
